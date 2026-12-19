@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shorts Studio"
+  short_description: "Plan, animate, mix and review channel-specific Shorts"
+  default_prompt: "Use $shorts-studio to prepare a Short for my channel. Check existing materials and stop at a local preview unless I request publication."
