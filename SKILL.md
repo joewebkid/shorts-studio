@@ -1,11 +1,13 @@
 ---
 name: shorts-studio
-description: Produce and revise YouTube Shorts, vertical explainers and series. Use for hooks, script reviews, brand books, teleprompters, timed captions, voice cleanup, animation, optional browser-based production, channel-specific uploads and analytics. Matches шортс, суфлёр, монтаж, озвучка, брендбук серии and статистика канала. Use only requested stages.
+description: Produce and revise YouTube Shorts, vertical explainers and series. Use for hooks, script reviews, brand books, teleprompters, timed captions, voice cleanup, animation, optional browser-based production, multi-platform publishing, comments and analytics. Matches шортс, суфлёр, монтаж, озвучка, брендбук серии and статистика канала. Use only requested stages.
 ---
 
 **English** · [Русский](SKILL.ru.md)
 
 # Shorts Studio
+
+For cross-posting, comments, per-release reporting or dashboards, follow [distribution](references/distribution.md). A scheduled statistics run is read-only on every platform.
 
 Reply in the user's language. Read the [production guide](references/production.md) and [commands](README.md) or their [Russian](references/production.ru.md) [equivalents](README.ru.md). Resolve scripts relative to this SKILL.md. Keep episodes outside the installation. Use Python 3.10+ in UTF-8 mode with -B.
 

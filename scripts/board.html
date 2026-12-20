@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shorts · Студия</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14263d;background:#f3f5fa;font:15px "Segoe UI",sans-serif}main{max-width:1180px;padding:24px;margin:auto}header,.line,.row,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:26px}header b{font-size:21px}header b:before{content:'▶◀';letter-spacing:-3px;margin-right:14px;color:#2453d9}section,article,.card{border-radius:20px;padding:23px;background:white;border:1px solid #e1e6f0;margin-bottom:14px}section{background:#152840;color:white}section small{color:#c6d3e6}select,button,textarea{font:inherit;border:1px solid #d5deeb;border-radius:10px;padding:10px 14px;background:white;color:#14263d;max-width:100%}select{width:100%;margin:12px 0 20px;font-weight:600;font-size:18px}button{cursor:pointer;font-weight:600}button.primary,button.on{background:#2353d8;color:white;border-color:#2353d8}button:disabled{opacity:.45;cursor:default}small,.muted{color:#55677e;font-size:13px}a{color:#174bc6;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:25px;margin:0}h2{font-size:19px;margin:0 0 10px}.stat{flex:1;min-width:130px}.stat b{display:block;color:#ffda59;font-size:34px}.row{display:grid;grid-template-columns:1.55fr 1.24fr .85fr .76fr .95fr;gap:12px;padding:15px 0;border-bottom:1px solid #e4e9f1}.row:last-child{border:0}.row small{display:block;margin-top:3px;overflow-wrap:anywhere}.row b{font-size:16px}.badge{display:inline-block;background:#edf1f7;color:#425874;border-radius:8px;font-size:13px;font-weight:600;padding:6px 9px}.ok{background:#d9f7eb;color:#09644b}.warn{background:#fff0d0;color:#875100}nav{gap:6px;margin:18px 0}textarea{width:100%;min-height:145px}label{cursor:pointer;display:block;padding:10px 0}input{accent-color:#2453d9;width:17px;height:17px;vertical-align:middle}p{line-height:1.48}summary{cursor:pointer}footer{margin:16px 0;line-height:1.6}#notice{color:#0a6649}article p{overflow-wrap:anywhere}table{width:100%;text-align:left}td,th{padding:9px 5px}#panel{overflow-x:auto}@media(max-width:700px){main{padding:12px}section,article{padding:16px}.row{grid-template-columns:1fr 1fr}.row div:last-child{grid-column:span 2}.head{display:none}nav button{font-size:13px;padding:10px}select{font-size:15px}.stat b{font-size:26px}.stat{min-width:110px}.row div:nth-child(3):before{content:"Просмотры  ";font-size:12px}.row div:nth-child(4):before{content:"Комментарии  ";font-size:12px}}
+</style>
+<main><header><b id="brand"></b><small id="date"></small></header>
+<section><small>ВЫПУСК</small><select id="clip"></select><div id="metrics" class="line"></div></section>
+<nav id="tabs"></nav><article id="panel"></article><footer class="muted">Счётчики площадок суммируются без исключения повторных зрителей. Знак «—» означает, что измерения нет. Приблизительные значения показаны отдельно. Чтобы увидеть новый замер, обновите страницу.</footer></main>
+<script>
+const data=__DATA__, $=s=>document.getElementById(s),fmt=n=>n==null?'—':Number(n).toLocaleString('ru-RU'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),date=v=>new Date(v).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}),link=(u,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(t)+' ↗</a>';
+const entries=Object.entries,accounts=entries(data.accounts),titles=['Площадки','Комментарии','История','Публикация','Все ролики'],states={ready:'Канал выбран',candidate:'Выбрать канал',verify:'Проверить',login:'Нужен вход',off:'Не настроено',blocked:'Недоступно',public:'Для всех',draft:'Черновик',scheduled:'Запланировано',processing:'Обработка',unknown:'Уточнить статус',failed:'Ошибка'};
+let tab=0;
+$('brand').textContent='Shorts / '+(data.accounts.youtube?.identity||data.channel);
+$('date').textContent='Панель собрана '+date(data.updated);
+for(const [id,c] of entries(data.clips))$('clip').add(new Option(c.title,id));
+$('clip').onchange=show;
+function list(p){return [...(p?.history||[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))}
+function latest(p,k){return list(p).filter(v=>v[k]!=null).at(-1)}
+function show(){
+ const cid=$('clip').value,c=data.clips[cid];if(!c){$('panel').textContent='Добавьте первый выпуск.';return}
+ const posts=entries(c.posts),sum=k=>{let v=posts.map(([s,p])=>latest(p,k)?.[k]).filter(x=>x!=null);return v.length?fmt(v.reduce((a,b)=>a+b)):'—'};
+ const msgs=posts.flatMap(([s,p])=>Object.values(p.comments).map(m=>({...m,s}))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ $('metrics').innerHTML=[[sum('views'),'Просмотры · точные'],[sum('likes'),'Отметки «Нравится»'],[sum('count'),'Комментарии'],[posts.filter(([s,p])=>p.state==='public').length,'Публикации']].map(([n,l])=>'<div class="stat"><b>'+n+'</b><small>'+l+'</small></div>').join('');
+ $('tabs').innerHTML=titles.map((l,i)=>'<button class="'+(tab==i?'on':'')+'">'+l+'</button>').join('');
+ Array.from($('tabs').children).forEach((el,i)=>el.onclick=()=>{tab=i;show()});
+ let out='',P=$('panel');
+ if(tab===0){
+ out='<div class="row head muted"><div>Площадка</div><div>Состояние</div><div>Просмотры</div><div>Комментарии</div><div>Переход</div></div>';
+ for(const [s,a] of accounts){
+ const p=c.posts[s],h=list(p),v=h.at(-1),q=latest(p,'views'),prev=h.filter(e=>e.views!=null).at(-2),delta=q&&prev?q.views-prev.views:null;
+ out+='<div class="row"><div><b>'+esc(data.labels[s])+'</b><small>'+esc(a.identity||a.note)+'</small></div><div><span class="badge '+(p?.state==='public'?'ok':a.state==='login'?'warn':'')+'">'+esc(states[p?.state||a.state])+'</span><small>'+esc(p&&a.state==='login'?'Вход для управления':p&&a.state!='ready'?states[a.state]:!p&&a.state==='ready'?'Нет привязанного ролика':a.identity?a.note:'')+'</small></div><div><b>'+esc(v?.approx||fmt(q?.views))+'</b><small>'+(v&&v.views==null&&!v.approx?(q?'Замер '+date(q.at):'Нет данных'):delta==null||v?.approx?'':(delta>0?'+':'')+fmt(delta)+' с замера')+'</small></div><div>'+fmt(latest(p,'count')?.count)+'</div><div>'+link(p?.url||a.url,p?'Ролик':a.state==='login'?'Войти':'Открыть')+'<small>'+esc(v?.at?date(v.at):date(a.at))+'</small></div></div>'
+ }}
+ if(tab===1){out='<h2>Комментарии к выпуску</h2>';if(!msgs.length)out+='<p>Тексты комментариев пока не получены. Для проверки откройте кабинет автора.</p>';out+=msgs.map(m=>'<div class="card"><small>'+esc(data.labels[m.s])+' · '+esc(m.author)+' · '+date(m.at)+'</small><p>'+esc(m.text)+'</p>'+link(m.url||c.posts[m.s].url,'К обсуждению')+'</div>').join('');out+=posts.map(([s,p])=>link(data.accounts[s].url,data.labels[s])).join(' · ')}
+ if(tab===2){out='<h2>Замеры по площадкам</h2><table><tr><th>Дата</th><th>Канал</th><th>Просмотры</th><th>Лайки</th><th>Комментарии</th><th>Источник</th></tr>';for(const [s,p] of posts) for(const v of list(p).reverse())out+='<tr>'+[date(v.at),data.labels[s],v.approx||fmt(v.views),fmt(v.likes),fmt(v.count),v.source].map(f=>'<td>'+esc(f)+'</td>').join('')+'</tr>';out+='</table>'}
+ if(tab===4){
+ out='<h2>Все ролики канала</h2><table><tr><th>Выпуск</th>'+accounts.filter(([s])=>entries(data.clips).some(([_,c])=>c.posts[s])).map(([s])=>'<th>'+esc(data.labels[s])+'</th>').join('')+'</tr>';
+ for(const [id,item] of entries(data.clips)){
+ out+='<tr><td><button data-clip="'+esc(id)+'">'+esc(item.title)+'</button></td>';
+ for(const [s] of accounts.filter(([s])=>entries(data.clips).some(([_,c])=>c.posts[s]))){
+ let p=item.posts[s],v=list(p).at(-1);out+='<td>'+(p?link(p.url,v?.approx||fmt(latest(p,'views')?.views)):'—')+'</td>'}
+ out+='</tr>'}out+='</table>'}
+ if(tab===3){
+ out='<h2>Одна команда для выбранных площадок</h2><p>Выберите подтверждённые каналы. Скопируйте команду и отправьте её в Codex. Панель сама ничего не публикует.</p>';
+ if(!c.file)out+='<p>Нет исходного файла для повторной публикации.</p>';
+ for(const [s,a] of accounts){let p=c.posts[s],ok=c.file&&!p&&a.state==='ready';out+='<label><input type=checkbox value="'+esc(s)+'" '+(ok?'':'disabled')+'> '+esc(data.labels[s])+' · '+esc(a.identity||a.note)+' <small>'+esc(p?states[p.state]:states[a.state])+'</small></label>'}
+ out+='<div class="line"><button id="all">Все доступные</button><button id="copy" class="primary" disabled>Скопировать команду</button></div><p id="notice"></p><textarea id="command" hidden readonly></textarea>'}
+ P.innerHTML=out;
+ P.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{$('clip').value=b.dataset.clip;tab=0;show()});
+ if(tab===3){
+ let boxes=[...P.querySelectorAll('input:enabled')];function refresh(){const picks=boxes.filter(b=>b.checked).map(b=>data.labels[b.value]+' ('+data.accounts[b.value].identity+')');$('copy').disabled=!picks.length;$('command').hidden=!picks.length;$('command').value='Используй shorts-studio. Опубликуй сейчас публично выпуск '+cid+' «'+c.title+'» проекта '+data.channel+' только на '+picks.join(', ')+'. Проверь файл SHA-256 '+c.sha256+', права, каналы, дубли и титры. Сохрани ссылки и обнови панель.'}
+ boxes.forEach(b=>b.onchange=refresh);$('all').disabled=!boxes.length;$('all').onclick=()=>{boxes.forEach(b=>b.checked=true);refresh()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('command').value);$('notice').textContent='Команда скопирована. Отправьте её в Codex.'}catch{$('command').select();$('notice').textContent='Нажмите Ctrl+C для копирования.'}}}
+}
+show()
+</script></html>

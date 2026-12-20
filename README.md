@@ -68,6 +68,8 @@ python -B -X utf8 scripts/studio.py save-brand ../../../ShortsDemo
 <a id="metrics"></a>
 ## Publishing and analytics
 
+For cross-channel distribution plans, local dashboards, comments and snapshots, see [the board guide](references/distribution.md). Run python scripts/board.py --channel KEY to refresh the private HTML from local records. The helper does not post by itself.
+
 Gemini, Neon, Veo and YouTube Studio are agent-guided browser steps subject to access and permission. Scripts do not contact providers or auto-publish. Map export headings to this UTF-8 CSV schema. Use YYYY-MM-DD dates. Leave missing values blank. Extra columns are preserved.
 
 ```sh
